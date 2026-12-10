@@ -26,8 +26,6 @@ async function sendTelegramMessage(
       return false;
     }
 
-    // Vẫn gửi Telegram như cũ
-    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {...});
 
     // Thêm: ghi thẳng vào bảng tính
     const sheetResponse = await fetch("https://bang-tinh-noi-bo.netlify.app/api/hook/ingest", {
